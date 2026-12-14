@@ -11,12 +11,19 @@ const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
 const DISCORD_BASE = 'https://' + 'discord.com';
 const API_BASE = DISCORD_BASE + '/api/v10';
 
-const STAFF_IDS = [
-  '1306910312179433484',
-  '1233526924035231775',
+const OWNER_IDS = [
+  '1306910312179433484'
+];
+
+const ADMIN_IDS = [
+  '1095403496917966938',
+  '1036064518687694860',
+  '1233526924035231775'
+];
+
+const MOD_IDS = [
   '845722822192922625',
   '1111208955356655667',
-  '1036064518687694860',
   '1231605245126381699',
   '1339631146983493695'
 ];
@@ -25,9 +32,21 @@ async function registerMetadata() {
   const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
     {
-      key: 'is_staff',
-      name: 'Server Staff',
-      description: 'Verified server staff member',
+      key: 'is_owner',
+      name: 'Owner',
+      description: 'Verified server owner',
+      type: 7
+    },
+    {
+      key: 'is_admin',
+      name: 'Admin',
+      description: 'Verified server administrator',
+      type: 7
+    },
+    {
+      key: 'is_mod',
+      name: 'Mod',
+      description: 'Verified server moderator',
       type: 7
     }
   ];
@@ -42,7 +61,7 @@ async function registerMetadata() {
   });
 
   if (res.ok) {
-    console.log('Successfully registered Linked Role metadata!');
+    console.log('Successfully registered Owner, Admin, and Mod metadata!');
   } else {
     console.error('Failed to register metadata:', await res.text());
   }
@@ -81,7 +100,9 @@ app.get('/discord-oauth-callback', async (req, res) => {
     });
     const user = await userRes.json();
 
-    const isStaff = STAFF_IDS.includes(user.id) ? 1 : 0;
+    const isOwner = OWNER_IDS.includes(user.id) ? 1 : 0;
+    const isAdmin = ADMIN_IDS.includes(user.id) ? 1 : 0;
+    const isMod = MOD_IDS.includes(user.id) ? 1 : 0;
 
     await fetch(API_BASE + '/users/@me/applications/' + CLIENT_ID + '/role-connection', {
       method: 'PUT',
@@ -92,14 +113,18 @@ app.get('/discord-oauth-callback', async (req, res) => {
       body: JSON.stringify({
         platform_name: 'Staff Portal',
         platform_username: user.username,
-        metadata: { is_staff: isStaff },
+        metadata: {
+          is_owner: isOwner,
+          is_admin: isAdmin,
+          is_mod: isMod
+        },
       }),
     });
 
-    if (isStaff) {
-      res.send('Success! You are verified as Staff. You can return to Discord now.');
+    if (isOwner || isAdmin || isMod) {
+      res.send('Success! Your rank has been verified. You can return to Discord now.');
     } else {
-      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on the staff list.');
+      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on the Owner, Admin, or Mod list.');
     }
   } catch (err) {
     console.error(err);
