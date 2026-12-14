@@ -31,6 +31,7 @@ const MOD_IDS = [
 const STAFF_IDS = [
   '1255512394692825110',
   '1192970376691580980',
+  '1095403496917966938', 
   '1095403496917966938'
 ];
 
@@ -146,8 +147,13 @@ app.get('/discord-oauth-callback', async (req, res) => {
   }
 });
 
+// Visit /register-metadata once in your browser ONLY when you add/rename ranks
+app.get('/register-metadata', async (req, res) => {
+  await registerMetadata();
+  res.send('Attempted metadata registration. Check Render logs to confirm.');
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log('Server running on port ' + PORT);
-  registerMetadata();
 });
