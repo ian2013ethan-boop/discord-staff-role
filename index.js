@@ -1,9 +1,9 @@
 const express = require('express');
 const app = express();
 
-const CLIENT_ID = process.env.CLIENT_ID;
-const CLIENT_SECRET = process.env.CLIENT_SECRET;
-const BOT_TOKEN = process.env.BOT_TOKEN;
+const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
+const CLIENT_SECRET = (process.env.CLIENT_SECRET || '').trim();
+const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 
 const RENDER_BASE = 'https://' + 'discord-staff-role' + '.onrender.com';
 const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
@@ -71,6 +71,10 @@ app.get('/discord-oauth-callback', async (req, res) => {
       }),
     });
     const tokens = await tokenRes.json();
+
+    if (!tokens.access_token) {
+      return res.send('Token Error: ' + JSON.stringify(tokens));
+    }
 
     const userRes = await fetch(API_BASE + '/users/@me', {
       headers: { Authorization: 'Bearer ' + tokens.access_token },
