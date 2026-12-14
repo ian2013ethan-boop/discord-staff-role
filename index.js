@@ -6,6 +6,9 @@ const CLIENT_SECRET = process.env.CLIENT_SECRET;
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const REDIRECT_URI = process.env.REDIRECT_URI;
 
+const DISCORD_BASE = 'https://discord.com';
+const API_BASE = DISCORD_BASE + '/api/v10';
+
 const STAFF_IDS = [
   '1306910312179433484',
   '1233526924035231775',
@@ -17,7 +20,7 @@ const STAFF_IDS = [
 ];
 
 async function registerMetadata() {
-  const url = 'https://discord.com' + CLIENT_ID + '/role-connections/metadata';
+  const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
     {
       key: 'is_staff',
@@ -45,7 +48,7 @@ async function registerMetadata() {
 
 app.get('/linked-role', (req, res) => {
   const encodedRedirect = encodeURIComponent(REDIRECT_URI);
-  const authUrl = 'https://discord.com' + CLIENT_ID + '&redirect_uri=' + encodedRedirect + '&response_type=code&scope=role_connections.write%20identify';
+  const authUrl = DISCORD_BASE + '/oauth2/authorize?client_id=' + CLIENT_ID + '&redirect_uri=' + encodedRedirect + '&response_type=code&scope=role_connections.write%20identify';
   res.redirect(authUrl);
 });
 
@@ -54,7 +57,7 @@ app.get('/discord-oauth-callback', async (req, res) => {
   if (!code) return res.status(400).send('Missing authorization code.');
 
   try {
-    const tokenRes = await fetch('https://discord.com', {
+    const tokenRes = await fetch(API_BASE + '/oauth2/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
@@ -67,14 +70,14 @@ app.get('/discord-oauth-callback', async (req, res) => {
     });
     const tokens = await tokenRes.json();
 
-    const userRes = await fetch('https://discord.com', {
+    const userRes = await fetch(API_BASE + '/users/@me', {
       headers: { Authorization: 'Bearer ' + tokens.access_token },
     });
     const user = await userRes.json();
 
     const isStaff = STAFF_IDS.includes(user.id) ? 1 : 0;
 
-    await fetch('https://discord.com' + CLIENT_ID + '/role-connection', {
+    await fetch(API_BASE + '/users/@me/applications/' + CLIENT_ID + '/role-connection', {
       method: 'PUT',
       headers: {
         Authorization: 'Bearer ' + tokens.access_token,
