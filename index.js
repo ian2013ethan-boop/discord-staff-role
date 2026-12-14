@@ -8,7 +8,7 @@ const BOT_TOKEN = process.env.BOT_TOKEN;
 const RENDER_BASE = 'https://' + 'discord-staff-role' + '.onrender.com';
 const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
 
-const DISCORD_BASE = 'https://discord.com';
+const DISCORD_BASE = 'https://' + 'discord.com';
 const API_BASE = DISCORD_BASE + '/api/v10';
 
 const STAFF_IDS = [
@@ -95,7 +95,7 @@ app.get('/discord-oauth-callback', async (req, res) => {
     if (isStaff) {
       res.send('Success! You are verified as Staff. You can return to Discord now.');
     } else {
-      res.send('Verification complete, but your Discord ID is not on the staff list.');
+      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on the staff list.');
     }
   } catch (err) {
     console.error(err);
