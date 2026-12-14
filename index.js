@@ -28,6 +28,12 @@ const MOD_IDS = [
   '1339631146983493695'
 ];
 
+const STAFF_IDS = [
+  '1255512394692825110',
+  '1192970376691580980',
+  '1095403496917966938'
+];
+
 async function registerMetadata() {
   const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
@@ -48,6 +54,12 @@ async function registerMetadata() {
       name: 'Mod',
       description: 'Verified server moderator',
       type: 7
+    },
+    {
+      key: 'is_staff',
+      name: 'Server Staff',
+      description: 'Verified server staff member',
+      type: 7
     }
   ];
 
@@ -61,7 +73,7 @@ async function registerMetadata() {
   });
 
   if (res.ok) {
-    console.log('Successfully registered Owner, Admin, and Mod metadata!');
+    console.log('Successfully registered Owner, Admin, Mod, and Staff metadata!');
   } else {
     console.error('Failed to register metadata:', await res.text());
   }
@@ -103,6 +115,7 @@ app.get('/discord-oauth-callback', async (req, res) => {
     const isOwner = OWNER_IDS.includes(user.id) ? 1 : 0;
     const isAdmin = ADMIN_IDS.includes(user.id) ? 1 : 0;
     const isMod = MOD_IDS.includes(user.id) ? 1 : 0;
+    const isStaff = STAFF_IDS.includes(user.id) ? 1 : 0;
 
     await fetch(API_BASE + '/users/@me/applications/' + CLIENT_ID + '/role-connection', {
       method: 'PUT',
@@ -116,15 +129,16 @@ app.get('/discord-oauth-callback', async (req, res) => {
         metadata: {
           is_owner: isOwner,
           is_admin: isAdmin,
-          is_mod: isMod
+          is_mod: isMod,
+          is_staff: isStaff
         },
       }),
     });
 
-    if (isOwner || isAdmin || isMod) {
+    if (isOwner || isAdmin || isMod || isStaff) {
       res.send('Success! Your rank has been verified. You can return to Discord now.');
     } else {
-      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on the Owner, Admin, or Mod list.');
+      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on any staff list.');
     }
   } catch (err) {
     console.error(err);
