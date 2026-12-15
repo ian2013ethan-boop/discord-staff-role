@@ -10,6 +10,7 @@ const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
 
 const DISCORD_BASE = 'https://' + 'discord.com';
 const API_BASE = DISCORD_BASE + '/api/v10';
+const USER_AGENT = 'DiscordBot (' + RENDER_BASE + ', 1.0.0)';
 
 const OWNER_IDS = [
   '1306910312179433484'
@@ -31,7 +32,6 @@ const MOD_IDS = [
 const STAFF_IDS = [
   '1255512394692825110',
   '1192970376691580980',
-  '1095403496917966938', 
   '1095403496917966938'
 ];
 
@@ -69,14 +69,18 @@ async function registerMetadata() {
     body: JSON.stringify(body),
     headers: {
       'Content-Type': 'application/json',
+      'User-Agent': USER_AGENT,
       Authorization: 'Bot ' + BOT_TOKEN,
     },
   });
 
+  const text = await res.text();
   if (res.ok) {
     console.log('Successfully registered Owner, Admin, Mod, and Staff metadata!');
+    return 'SUCCESS: ' + text;
   } else {
-    console.error('Failed to register metadata:', await res.text());
+    console.error('Failed to register metadata:', text);
+    return 'ERROR (' + res.status + '): ' + text;
   }
 }
 
@@ -93,7 +97,10 @@ app.get('/discord-oauth-callback', async (req, res) => {
   try {
     const tokenRes = await fetch(API_BASE + '/oauth2/token', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': USER_AGENT,
+      },
       body: new URLSearchParams({
         client_id: CLIENT_ID,
         client_secret: CLIENT_SECRET,
@@ -109,7 +116,10 @@ app.get('/discord-oauth-callback', async (req, res) => {
     }
 
     const userRes = await fetch(API_BASE + '/users/@me', {
-      headers: { Authorization: 'Bearer ' + tokens.access_token },
+      headers: {
+        Authorization: 'Bearer ' + tokens.access_token,
+        'User-Agent': USER_AGENT,
+      },
     });
     const user = await userRes.json();
 
@@ -123,6 +133,7 @@ app.get('/discord-oauth-callback', async (req, res) => {
       headers: {
         Authorization: 'Bearer ' + tokens.access_token,
         'Content-Type': 'application/json',
+        'User-Agent': USER_AGENT,
       },
       body: JSON.stringify({
         platform_name: 'Staff Portal',
@@ -147,10 +158,9 @@ app.get('/discord-oauth-callback', async (req, res) => {
   }
 });
 
-// Visit /register-metadata once in your browser ONLY when you add/rename ranks
 app.get('/register-metadata', async (req, res) => {
-  await registerMetadata();
-  res.send('Attempted metadata registration. Check Render logs to confirm.');
+  const result = await registerMetadata();
+  res.send(result);
 });
 
 const PORT = process.env.PORT || 3000;
