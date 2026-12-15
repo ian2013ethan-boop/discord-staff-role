@@ -1,4 +1,6 @@
 const express = require('express');
+const { Client, GatewayIntentBits, ActivityType } = require('discord.js');
+
 const app = express();
 
 const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
@@ -35,33 +37,28 @@ const STAFF_IDS = [
   '1095403496917966938'
 ];
 
+// --- 1. DISCORD.JS BOT SETUP ---
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds]
+});
+
+client.once('ready', () => {
+  console.log('Bot is online as ' + client.user.tag);
+  client.user.setActivity('Staff Verification', { type: ActivityType.Watching });
+});
+
+client.login(BOT_TOKEN).catch((err) => {
+  console.error('Discord.js login error (likely 429 rate limit on Render):', err.message);
+});
+
+// --- 2. LINKED ROLES METADATA & OAUTH2 ---
 async function registerMetadata() {
   const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
-    {
-      key: 'is_owner',
-      name: 'Owner',
-      description: 'Verified server owner',
-      type: 7
-    },
-    {
-      key: 'is_admin',
-      name: 'Admin',
-      description: 'Verified server administrator',
-      type: 7
-    },
-    {
-      key: 'is_mod',
-      name: 'Mod',
-      description: 'Verified server moderator',
-      type: 7
-    },
-    {
-      key: 'is_staff',
-      name: 'Server Staff',
-      description: 'Verified server staff member',
-      type: 7
-    }
+    { key: 'is_owner', name: 'Owner', description: 'Verified server owner', type: 7 },
+    { key: 'is_admin', name: 'Admin', description: 'Verified server administrator', type: 7 },
+    { key: 'is_mod', name: 'Mod', description: 'Verified server moderator', type: 7 },
+    { key: 'is_staff', name: 'Server Staff', description: 'Verified server staff member', type: 7 }
   ];
 
   const res = await fetch(url, {
@@ -76,10 +73,8 @@ async function registerMetadata() {
 
   const text = await res.text();
   if (res.ok) {
-    console.log('Successfully registered Owner, Admin, Mod, and Staff metadata!');
     return 'SUCCESS: ' + text;
   } else {
-    console.error('Failed to register metadata:', text);
     return 'ERROR (' + res.status + '): ' + text;
   }
 }
@@ -165,5 +160,5 @@ app.get('/register-metadata', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log('Server running on port ' + PORT);
+  console.log('Web server running on port ' + PORT);
 });
