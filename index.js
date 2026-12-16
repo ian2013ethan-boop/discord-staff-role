@@ -1,4 +1,6 @@
 const express = require('express');
+const { Client, GatewayIntentBits, ActivityType } = require('discord.js');
+
 const app = express();
 
 const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
@@ -35,6 +37,21 @@ const STAFF_IDS = [
   '1095403496917966938'
 ];
 
+// --- 1. DISCORD.JS BOT LOGIN ---
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds]
+});
+
+client.once('ready', () => {
+  console.log('Bot is online as ' + client.user.tag);
+  client.user.setActivity('Staff Verification', { type: ActivityType.Watching });
+});
+
+client.login(BOT_TOKEN).catch((err) => {
+  console.error('Discord.js login error:', err.message);
+});
+
+// --- 2. LINKED ROLES ROUTES ---
 async function registerMetadata() {
   const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
@@ -129,11 +146,7 @@ app.get('/discord-oauth-callback', async (req, res) => {
       }),
     });
 
-    if (isOwner || isAdmin || isMod || isStaff) {
-      res.send('Success! Your rank has been verified. You can return to Discord now.');
-    } else {
-      res.send('Verification complete, but your Discord ID (' + user.id + ') is not on any staff list.');
-    }
+    res.send('Checked, you may go back to Discord.');
   } catch (err) {
     console.error(err);
     res.status(500).send('Something went wrong during verification.');
