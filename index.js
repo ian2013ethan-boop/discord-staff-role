@@ -5,7 +5,7 @@ const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
 const CLIENT_SECRET = (process.env.CLIENT_SECRET || '').trim();
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 
-const RENDER_BASE = 'https://' + 'discord-staff-role' + '.onrender.com';
+const RENDER_BASE = 'https://' + 'discord-staff-verify' + '.onrender.com';
 const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
 
 const DISCORD_BASE = 'https://' + 'discord.com';
