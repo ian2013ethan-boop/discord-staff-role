@@ -1,18 +1,16 @@
 const express = require('express');
-const { Client, GatewayIntentBits, ActivityType } = require('discord.js');
-
 const app = express();
 
 const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
 const CLIENT_SECRET = (process.env.CLIENT_SECRET || '').trim();
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 
-const RENDER_BASE = 'https://' + 'discord-staff-role' + '.onrender.com';
-const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
+const VERCEL_BASE = 'https://' + 'discord-staff-role' + '.vercel.app';
+const REDIRECT_URI = VERCEL_BASE + '/discord-oauth-callback';
 
 const DISCORD_BASE = 'https://' + 'discord.com';
 const API_BASE = DISCORD_BASE + '/api/v10';
-const USER_AGENT = 'DiscordBot (' + RENDER_BASE + ', 1.0.0)';
+const USER_AGENT = 'DiscordBot (' + VERCEL_BASE + ', 1.0.0)';
 
 const OWNER_IDS = [
   '1306910312179433484'
@@ -37,21 +35,6 @@ const STAFF_IDS = [
   '1095403496917966938'
 ];
 
-// --- 1. DISCORD.JS BOT SETUP ---
-const client = new Client({
-  intents: [GatewayIntentBits.Guilds]
-});
-
-client.once('ready', () => {
-  console.log('Bot is online as ' + client.user.tag);
-  client.user.setActivity('Staff Verification', { type: ActivityType.Watching });
-});
-
-client.login(BOT_TOKEN).catch((err) => {
-  console.error('Discord.js login error (likely 429 rate limit on Render):', err.message);
-});
-
-// --- 2. LINKED ROLES METADATA & OAUTH2 ---
 async function registerMetadata() {
   const url = API_BASE + '/applications/' + CLIENT_ID + '/role-connections/metadata';
   const body = [
@@ -158,7 +141,4 @@ app.get('/register-metadata', async (req, res) => {
   res.send(result);
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log('Web server running on port ' + PORT);
-});
+module.exports = app;
