@@ -5,12 +5,12 @@ const CLIENT_ID = (process.env.CLIENT_ID || '').trim();
 const CLIENT_SECRET = (process.env.CLIENT_SECRET || '').trim();
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 
-const VERCEL_BASE = 'https://' + 'discord-staff-role' + '.vercel.app';
-const REDIRECT_URI = VERCEL_BASE + '/discord-oauth-callback';
+const RENDER_BASE = 'https://' + 'discord-staff-role' + '.onrender.com';
+const REDIRECT_URI = RENDER_BASE + '/discord-oauth-callback';
 
 const DISCORD_BASE = 'https://' + 'discord.com';
 const API_BASE = DISCORD_BASE + '/api/v10';
-const USER_AGENT = 'DiscordBot (' + VERCEL_BASE + ', 1.0.0)';
+const USER_AGENT = 'DiscordBot (' + RENDER_BASE + ', 1.0.0)';
 
 const OWNER_IDS = [
   '1306910312179433484'
@@ -61,6 +61,10 @@ async function registerMetadata() {
     return 'ERROR (' + res.status + '): ' + text;
   }
 }
+
+app.get('/', (req, res) => {
+  res.send('Discord Staff Verification Server is online!');
+});
 
 app.get('/linked-role', (req, res) => {
   const encodedRedirect = encodeURIComponent(REDIRECT_URI);
@@ -141,4 +145,7 @@ app.get('/register-metadata', async (req, res) => {
   res.send(result);
 });
 
-module.exports = app;
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log('Server running on port ' + PORT);
+});
