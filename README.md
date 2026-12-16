@@ -1,1 +1,1 @@
-# discord-staff-role
+# discord-staff-verify
